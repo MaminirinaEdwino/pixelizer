@@ -147,11 +147,20 @@ func main() {
 	colorPalette := flag.Int("palette", 1, "The color palette that you want to apply")
 	pixelLevel := flag.Int("pixel", 8, "The pixel level for the image")
 	flag.Parse()
-	// 1. Ouvrir l'image source
 	switch {
 	case *convert:
 		Convert(*filePath, *colorPalette, *pixelLevel)
 	default:
-		fmt.Println("pixelizer")
+		fmt.Println("Pixelizer")
+		fmt.Println("A little CLI tool that allow you to convert your image into pixel art")
+		fmt.Println()
+		fmt.Println("Usage")
+		fmt.Println("pixelizer --convert --filename IMG-20250718-WA0074_decoupe.png --pixel 2 --palette 2")
+		fmt.Println()
+		fmt.Println("Option : ")
+		fmt.Println("\t--convert:\t to specify that you want to convert an image")
+		fmt.Println("\t--filename:\t to specify the filename/filepath")
+		fmt.Println("\t--pixel:\t for the size of pixel block in the pixel image, by default it's 8")
+		fmt.Println("\t--palette:\t for choosing another color palette for the pixel image")
 	}
 }
