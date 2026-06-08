@@ -1,6 +1,7 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"image"
 	"image/color"
@@ -88,9 +89,8 @@ func QuantizeColor(c color.Color, levels int) color.RGBA64 {
 	}
 }
 
-func main() {
-	// 1. Ouvrir l'image source
-	file, err := os.Open("input.png")
+func Convert(filePath string, palette int, pixeLevel int) {
+	file, err := os.Open(filePath)
 	if err != nil {
 		fmt.Println("Erreur ouverture:", err)
 		return
@@ -104,13 +104,19 @@ func main() {
 	}
 
 	// 2. Appliquer la pixelisation (blocs de 8 pixels)
-	pixelatedImg := Pixelate(img, 16)
+	pixelatedImg := Pixelate(img, pixeLevel)
 
 	// 3. Appliquer la quantification de couleur (Optionnel mais recommandé)
 	bounds := pixelatedImg.Bounds()
 	finalImg := image.NewRGBA(bounds)
 
 	activePalette := PalettePico8
+	switch palette {
+	case 1:
+		activePalette = PalettePico8
+	case 2:
+		activePalette = PaletteGameBoy
+	}
 
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
@@ -123,7 +129,8 @@ func main() {
 	}
 
 	// 4. Sauvegarder le résultat
-	outFile, err := os.Create("output_pixelart.png")
+	stats, _ := file.Stat()
+	outFile, err := os.Create("pixelize_" + stats.Name())
 	if err != nil {
 		fmt.Println("Erreur création fichier:", err)
 		return
@@ -132,4 +139,19 @@ func main() {
 
 	png.Encode(outFile, finalImg)
 	fmt.Println("Pixel art généré avec succès dans 'output_pixelart.png' !")
+}
+
+func main() {
+	convert := flag.Bool("convert", false, "option to convert an image into pixel art")
+	filePath := flag.String("filename", "original", "Path of the image to convert")
+	colorPalette := flag.Int("palette", 1, "The color palette that you want to apply")
+	pixelLevel := flag.Int("pixel", 8, "The pixel level for the image")
+	flag.Parse()
+	// 1. Ouvrir l'image source
+	switch {
+	case *convert:
+		Convert(*filePath, *colorPalette, *pixelLevel)
+	default:
+		fmt.Println("pixelizer")
+	}
 }
